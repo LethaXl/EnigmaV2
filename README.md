@@ -1,84 +1,71 @@
-# [EnigmaV2](https://enigma-v2.vercel.app/)
+# Enigma II
 
-> **EnigmaV2** is a secure web-based application that allows users to encrypt and decrypt messages using AES encryption. With an intuitive interface, users can easily enter text and a secret key to encrypt or decrypt their data, ensuring privacy and confidentiality.
+[Live website](https://enigma-v2.vercel.app/)
 
----
+Enigma II is a browser-based tool for encrypting and decrypting text with a shared secret key. The application processes messages and keys locally using the Web Crypto API. It does not send them to a server or save them in browser storage.
 
-## ✨ Key Features:
-- **AES Encryption:** Provides secure encryption and decryption using AES with a customizable secret key (max 18 characters).
-- **Easy-to-Use Interface:** Enter text and key, and seamlessly encrypt or decrypt messages with a single click.
-- **Clear Text and Key:** Simple buttons to clear the input fields and reset the app for a fresh start.
-- **Quick Input:** Paste button for faster text input from clipboard.
+## Features
 
----
+- Encrypt text with a single-line passphrase and copy the result as one Base64 string.
+- Decrypt individual messages or batches, including supported JSON arrays and mixed formats.
+- Use separate input and read-only output editors with clipboard controls on desktop and mobile.
 
-## 🛡️ Security Features
-- **AES-256 Encryption**: Military-grade encryption standard
-- **Client-Side Processing**: All encryption/decryption happens locally
-- **No Data Storage**: Messages are never stored or transmitted
-- **Key Security**: Encryption keys are never saved or logged
+Use a strong passphrase and share it separately from the encrypted message. New encryption accepts 1–256 Unicode code points. Spaces, case and Unicode composition matter. Decryption still accepts longer keys used by earlier versions.
 
-## 🛠 Technical Overview:
-- **Frontend:** Built with React for a dynamic and responsive user experience.
-- **Encryption:** Uses AES encryption for secure data handling.
-- **UI Framework:** Styled with CSS for a clean, modern look and feel.
-- **Hosting:** Deployed on Vercel for quick and reliable hosting.
+## Encryption
 
----
+| Parameter | New messages |
+| --- | --- |
+| Cipher | AES-256-GCM |
+| Key derivation | PBKDF2-SHA-256, 600,000 iterations |
+| Salt | Random 128 bits per message |
+| Initialization vector (IV) | Random 96 bits per message |
+| Authentication tag | 128 bits |
 
-## 🚀 Getting Started
+Messages and passphrases use UTF-8. The current writer encodes a versioned binary envelope as a single standard Base64 string. The fields appear in this order.
 
-### Installation
+```text
+ENIGMA (6 ASCII bytes) | version (0x03) | salt (16 bytes) | IV (12 bytes) | ciphertext | tag (16 bytes)
+```
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/LethaXl/EnigmaV2.git
-   ```
+The bars illustrate field boundaries. They are not part of the encoded message.
 
-2. Navigate into the repository directory:
-   ```bash
-   cd EnigmaV2
-   ```
+### Backward compatibility
 
-3. Install required dependencies:
-   ```bash
-   npm install
-   ```
+Enigma II automatically detects three formats during decryption.
 
-### Running Locally
+- **Current (v3)** — the Base64 binary envelope above.
+- **Previous (v2)** — `v2:Base64(salt):Base64(IV):Base64(ciphertext + tag)`, with the same cryptographic parameters as v3.
+- **Legacy** — `Base64(IV):Base64(ciphertext + tag)` or JSON objects containing `iv` and `encrypted` byte arrays.
 
-1. Start the development server:
-   ```bash
-   npm start
-   ```
+Legacy messages retain their weaker original key derivation. The original implementation padded or truncated the key and used its bytes directly, without a salt or password-based key derivation. To upgrade a legacy message, decrypt it and encrypt the plaintext again with a strong passphrase.
 
-2. Visit `http://localhost:3000` in your browser to view the app.
+Enigma II has not undergone an independent security audit.
 
-## 🔒 Usage
+## Development
 
-1. **Enter Text**: 
-   - Input the message you want to encrypt or decrypt
-   - Use the "Paste" button to quickly insert text from your clipboard
-2. **Enter Key**: 
-   - Provide a secret key for encryption/decryption
-   - Maximum length: 18 characters
-3. **Choose Operation**:
-   - Click "Encrypt" to encrypt your message
-   - Click "Decrypt" to decrypt an encrypted message
-4. **Additional Actions**:
-   - Use "Clear" buttons to reset inputs
-   - Use "Paste" button to paste from clipboard
-   - Copy results with the "Copy" button
+Built with React 19, TypeScript, Vite and Tailwind CSS v4. Vitest runs the test suite. Geist and Geist Mono are served locally.
 
-## ❗ Troubleshooting
+Use Node.js 24 and npm. No application environment variables or API keys are required.
 
-### Common Issues
-1. **"Invalid Key"**: Ensure you're using the exact key used for encryption
-2. **"Failed to Decrypt"**: Verify that the encrypted text wasn't modified
-3. **"Blank Result"**: Check if both input fields are filled
-4. **"Key Too Long"**: Ensure your encryption key is 18 characters or less
+```sh
+git clone https://github.com/LethaXl/EnigmaV2.git
+cd EnigmaV2
+npm ci
+npm run dev
+```
 
-## 🌐 Deployment
+Open the local URL printed by Vite. Use localhost or HTTPS for Web Crypto and clipboard access. Your browser may require permission to access the clipboard.
 
-The application is deployed on Vercel. You can:
-- Access the live version at: [https://enigma-v2.vercel.app/](https://enigma-v2.vercel.app/)
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run the full test suite once |
+| `npm run typecheck` | Check TypeScript without emitting files |
+| `npm run build` | Check types and build the production site in `dist/` |
+| `npm run preview` | Serve the production build locally |
+
+Vercel uses the Vite preset, runs `npm run build` from the repository root and serves `dist/`. See [vercel.json](vercel.json).
+
+## License
+
+Enigma II is licensed under the [MIT License](LICENSE). See the [third-party notices](public/THIRD-PARTY-NOTICES.txt) for bundled libraries and fonts.
