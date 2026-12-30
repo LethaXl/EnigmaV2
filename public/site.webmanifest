@@ -1,0 +1,8 @@
+{
+  "name": "Enigma II",
+  "short_name": "Enigma II",
+  "icons": [{ "src": "/enigma.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "theme_color": "#101110",
+  "background_color": "#101110",
+  "display": "standalone"
+}
