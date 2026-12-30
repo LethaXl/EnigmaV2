@@ -255,8 +255,8 @@ function App() {
           <div className="toolbar">
             <label htmlFor="input">Input</label>
             <EditorSize target={inputRef} editor="input" />
-            <button onClick={() => paste('input')} aria-label="Paste input"><ClipboardPaste /></button>
-            <button onClick={() => editField('input', '')} aria-label="Clear input"><X /></button>
+            <button type="button" onClick={() => paste('input')} aria-label="Paste input"><ClipboardPaste /></button>
+            <button type="button" onClick={() => editField('input', '')} aria-label="Clear input"><X /></button>
           </div>
           <textarea ref={inputRef} id="input" value={text} onChange={e => editField('input', e.target.value)}
             aria-invalid={missingInput} aria-describedby={missingInput ? 'input-error' : undefined}
@@ -282,21 +282,23 @@ function App() {
                   onDrop={e => {
                     if (rejectMultilineKey(e.dataTransfer.getData('text/plain'))) e.preventDefault();
                   }}
-                  autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder={missingKey ? keyHint : 'Enter secret key'} />
+                  autoComplete="off" autoCapitalize="off" spellCheck={false}
+                  data-1p-ignore="" data-lpignore="true" data-bwignore="true" data-form-type="other"
+                  placeholder={missingKey ? keyHint : 'Enter secret key'} />
                 {missingKey && <span aria-hidden="true">{keyHint}</span>}
               </div>
               <div className="flex">
-                <button aria-label={visible ? 'Hide secret key' : 'Show secret key'}
+                <button type="button" aria-label={visible ? 'Hide secret key' : 'Show secret key'}
                   onClick={() => setVisible(!visible)}>
                   {visible ? <EyeOff /> : <Eye />}
                 </button>
-                <button onClick={() => paste('key')} aria-label="Paste secret key" title="Paste secret key"><Clipboard /></button>
-                <button onClick={() => { editField('key', ''); setVisible(false); }} aria-label="Clear secret key" title="Clear secret key"><X /></button>
+                <button type="button" onClick={() => paste('key')} aria-label="Paste secret key" title="Paste secret key"><Clipboard /></button>
+                <button type="button" onClick={() => { editField('key', ''); setVisible(false); }} aria-label="Clear secret key" title="Clear secret key"><X /></button>
               </div>
             </div>
             <div className="actions grid grid-cols-2 gap-3 md:grid-cols-[140px_140px]">
-              <button aria-disabled={busy} className="primary" onClick={() => processText('encrypt')}><LockKeyhole />Encrypt</button>
-              <button aria-disabled={busy} onClick={() => processText('decrypt')}><LockKeyholeOpen />Decrypt</button>
+              <button type="button" aria-disabled={busy} className="primary" onClick={() => processText('encrypt')}><LockKeyhole />Encrypt</button>
+              <button type="button" aria-disabled={busy} onClick={() => processText('decrypt')}><LockKeyholeOpen />Decrypt</button>
             </div>
           </div>
         </section>
@@ -305,10 +307,10 @@ function App() {
           <div className="toolbar">
             <label htmlFor="output">Output</label>
             <EditorSize target={outputRef} editor="output" />
-            <button onClick={copy} disabled={!output} aria-disabled={busy || !output} aria-label="Copy output">
+            <button type="button" onClick={copy} disabled={!output} aria-disabled={busy || !output} aria-label="Copy output">
               {notice ? <Check /> : <Copy />}
             </button>
-            <button onClick={clearOutput} aria-label="Clear output"><X /></button>
+            <button type="button" onClick={clearOutput} aria-label="Clear output"><X /></button>
           </div>
           <OutputBody target={outputRef} output={output} failure={failure} />
         </section>
